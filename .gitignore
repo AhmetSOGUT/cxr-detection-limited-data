@@ -1,0 +1,24 @@
+# data and training outputs
+/data/
+/runs/
+/results/
+*.cache
+*.zip
+
+# weights (attach to a GitHub release instead)
+*.pt
+*.pth
+*.onnx
+
+# credentials
+kaggle.json
+.env
+
+# python / editors
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+desktop.ini
+.DS_Store

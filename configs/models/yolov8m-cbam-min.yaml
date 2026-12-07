@@ -1,0 +1,34 @@
+# YOLOv8m with minimal CBAM (one-unit channel bottleneck), same positions as yolov8m-cbam.yaml.
+nc: 80  # replaced by the dataset's nc (14) at training time
+scales:
+  m: [0.67, 0.75, 768]
+
+backbone:
+  - [-1, 1, Conv, [64, 3, 2]]          # 0-P1/2
+  - [-1, 1, Conv, [128, 3, 2]]         # 1-P2/4
+  - [-1, 3, C2f, [128, True]]
+  - [-1, 1, Conv, [256, 3, 2]]         # 3-P3/8
+  - [-1, 6, C2f, [256, True]]
+  - [-1, 1, CBAMBlock, [192, 192]]       # 5  (192 channels after width scaling)
+  - [-1, 1, Conv, [512, 3, 2]]         # 6-P4/16
+  - [-1, 6, C2f, [512, True]]
+  - [-1, 1, CBAMBlock, [384, 384]]       # 8  (384 channels)
+  - [-1, 1, Conv, [1024, 3, 2]]        # 9-P5/32
+  - [-1, 3, C2f, [1024, True]]
+  - [-1, 1, CBAMBlock, [576, 576]]       # 11 (576 channels)
+  - [-1, 1, SPPF, [1024, 5]]           # 12
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 8], 1, Concat, [1]]
+  - [-1, 3, C2f, [512]]
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 5], 1, Concat, [1]]
+  - [-1, 3, C2f, [256]]                # 18 (P3/8)
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 15], 1, Concat, [1]]
+  - [-1, 3, C2f, [512]]                # 21 (P4/16)
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 12], 1, Concat, [1]]
+  - [-1, 3, C2f, [1024]]               # 24 (P5/32)
+  - [[18, 21, 24], 1, Detect, [nc]]

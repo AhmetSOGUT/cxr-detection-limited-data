@@ -1,0 +1,12 @@
+ultralytics==8.4.49
+torch>=2.1
+torchvision
+numpy
+pandas
+opencv-python
+Pillow
+PyYAML
+tqdm
+matplotlib
+ensemble-boxes
+iterative-stratification
