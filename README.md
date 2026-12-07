@@ -18,17 +18,17 @@ The study takes a fixed YOLOv8m detector and measures, one factor at a time, wha
 | + SimAM | 0.348 ± 0.005 | 0.173 ± 0.003 |
 | **+ three-stage training (optimized)** | **0.360 ± 0.003** | **0.175 ± 0.002** |
 
-Mean ± SD over seeds 42, 123 and 3407 on the 90/10 validation split (raw-label row: seed 42).
+Mean ± SD over seeds 42, 123 and 3407 on the 90/10 validation split. The raw-label row is a single run (seed 42) trained and evaluated on the raw multi-radiologist labels; all other rows use WBF-fused labels for training and validation. The validation set was also used for checkpoint selection, so these are validation estimates; on a separate 80/10/10 hold-out split the test mAP50 was 0.333–0.354 (single runs).
 
-- **Label fusion matters most.** Fusing the radiologists' boxes with Weighted Boxes Fusion removes near-duplicate targets (36,096 → 22,240 boxes) and raised mAP50 from 0.290 to 0.342.
-- **Attention modules give no consistent gain** under limited data: +0.007 mAP50 on average, with the sign changing between seeds and no gain at 25% of the data.
-- **The staged training recipe** is the only change whose gain (+0.018 mAP50) holds in all three seeds; the best single run reaches 0.364 mAP50.
-- **Contrast preprocessing** (CLAHE / gamma / unsharp channels) stays within seed-to-seed noise.
-- **Domain shift is large:** on NIH ChestX-ray14 (6 shared classes, never used for training) mAP50 drops to 0.069.
+- **Label fusion:** training on WBF-fused labels raised mAP50 from 0.290 to 0.342 (evaluated against fused labels) with a standard detector and an unmodified loss; fusion reduced the annotations from 36,096 to 22,240 boxes. The fused boxes are a consistent consensus of the readers, not a more accurate localization, and consolidating multi-radiologist annotations is not claimed as novel.
+- **Attention modules showed no consistent gain** under limited data: CBAM and SimAM improved mAP50 by +0.007 on average, the gains were not consistent across seeds (confidence intervals include zero), and neither helped with 25% of the training data.
+- **The three-stage training recipe** gave +0.018 mAP50 (present in all three seeds), the only improvement that clearly exceeded training variability; its mAP50-95 gain (+0.008) did not. The best single run (seed 42) reached 0.364 mAP50. The recipe also changes the learning-rate schedule, augmentation and epoch budget, which were not separated in the ablation.
+- **Contrast preprocessing** (aggressive and hybrid multi-channel inputs) showed no reliable benefit; differences were of the order of the seed-to-seed variability.
+- **Substantial domain shift:** on the NIH ChestX-ray14 box subset (six shared classes, never used for training or model selection) the model reached 0.069 mAP50 and 0.020 mAP50-95.
 
 ![Training-data ratio vs. mAP](docs/data_ratio.png)
 
-*Effect of the training-set size (nested, class-stratified subsets, seed 42).*
+*Effect of the training-set size (nested, class-stratified subsets; single runs, seed 42).*
 
 ## Repository layout
 
